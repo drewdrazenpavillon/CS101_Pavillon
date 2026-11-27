@@ -1,0 +1,377 @@
+---
+title: "RExercise#11_pavillon"
+author: "Drew Drazen Pavillon"
+date: "2026-11-27"
+output: pdf_document
+---
+
+## Part A - Example of Conditional Statements
+
+Example A:
+
+```{r}
+score <- 74
+
+if (score >= 75) {
+  print("Passed")
+} else {
+  print("Failed")
+}
+```
+
+Example B:
+
+```{r}
+score <- 91
+
+if (score >= 90) {
+  print("Excellent")
+} else if (score >= 80) {
+  print("Good")
+} else if (score >= 75) {
+  print("Fair")
+} else {
+  print("Needs Improvement")
+}
+```
+
+Example C:
+
+```{r}
+scores <- c(74, 80, 75, 72, 93)
+ifelse(scores >= 75, "Passed", "Failed")
+```
+
+Example D:
+
+```{r}
+grade <- 91
+attendance <- 89
+
+if (grade >= 90 | attendance >= 90) {
+  print("Honors candidate")
+}
+
+```
+
+## Part B - Conditional Statemnet
+
+Q1.
+
+```{r}
+temp <- 33
+
+if (temp >= 32) {
+  print("Hot")
+} else {
+  print("Not hot")
+}
+```
+
+Q2.
+
+```{r}
+age <- 17
+
+if (age < 13) {
+  print("Child")
+} else if (age <= 19) {
+  print("Teenager")
+} else {
+  print("Adult")
+}
+```
+
+Q3. 
+
+```{r}
+marks <- c(45, 88, 73, 100, 62)
+result <- ifelse(marks >= 60, "Pass", "Fail")
+print(result)
+```
+
+Q4.
+
+```{r}
+x <- 10
+if (x > 5) {
+  print("A")
+} else if (x > 8) {
+  print("B")
+} else {
+  print("C")
+}
+```
+
+the result is "A" because the vaue of x is 10 and it satisfy the first condition which is (x > 5) 
+
+Q5.
+
+you can use "if" if you need to check only 1 value, but youd need to use "ifelse" if you want to check multiple value like a vector. I will choose "if" if the condition is complicated because you can check it with more conditions
+
+## Part C - Importing the CSV File
+
+Q6.
+
+a.
+
+```{r}
+students <- read.csv("students_grades.csv", stringsAsFactors = FALSE, na.strings = c("", "NA"))
+```
+
+b.
+
+```{r}
+file_path <- "students_grades.csv"
+
+if (file.exists(file_path)) {
+  students <- read.csv(file_path, stringsAsFactors = FALSE, na.strings = c("", "NA"))
+  print("File imported successfully.")
+} else {
+  print("Error: File not found. Check your working directory.")
+}
+```
+
+c.
+
+```{r}
+# First 6 rows
+head(students)
+
+# Number of rows and columns
+dim(students)
+
+# Column names and data types
+str(students)
+
+# Basic statistics per column
+summary(students)
+
+# Number of missing values per column
+colSums(is.na(students))
+```
+
+d.
+
+1. 15 rows and 7 columns
+2. The Midterm column contains 1 missing value
+3. "character"
+4. 
+```{r}
+grades <- read.csv("students_grades.csv", stringsAsFactors = FALSE, na.strings = c("", "NA"))
+
+min(grades$Attendance)
+max(grades$Attendance)
+```
+
+e.
+
+```{r}
+if (nrow(grades) == 15 && ncol(grades) == 7 && sum(is.na(grades)) == 1) {
+  print("Check passed: grades has 15 rows, 7 columns, and exactly 1 NA.")
+} else {
+  print("Check failed: dimensions or NA count do not match expected values.")
+}
+```
+
+f.
+
+f1.
+
+```{r}
+grades$FinalGrade <- 0.30 * grades$Quiz + 0.30 * grades$Midterm + 0.40 * grades$Final
+print(grades$FinalGrade)
+```
+
+f2.
+
+```{r}
+grades$Result <- ifelse(is.na(grades$FinalGrade), "Incomplete",
+                 ifelse(grades$FinalGrade >= 75, "Passed", "Failed"))
+
+print(grades$Result)
+```
+f3.
+
+```{r}
+grades$Remarks <- ifelse(is.na(grades$FinalGrade), "Incomplete",
+                  ifelse(grades$FinalGrade >= 90, "Excellent",
+                  ifelse(grades$FinalGrade >= 85, "Very Good",
+                  ifelse(grades$FinalGrade >= 80, "Good",
+                  ifelse(grades$FinalGrade >= 75, "Fair", "Needs Improvement")))))
+
+print(grades$Remarks)
+```
+f4.
+
+```{r}
+grades$AttendanceFlag <- ifelse(grades$Attendance < 80, "At Risk", "OK")
+
+print(grades$AttendanceFlag)
+```
+f5.
+
+```{r}
+grades$Honors <- ifelse(!is.na(grades$FinalGrade) & grades$FinalGrade >= 90 & grades$Attendance >= 90, "Yes", "No")
+
+print(grades$Honors)
+```
+
+f6.
+
+```{r}
+grades$Remarks_Loop <- character(nrow(grades))
+
+for (i in 1:nrow(grades)) {
+  if (is.na(grades$FinalGrade[i])) {
+    grades$Remarks_Loop[i] <- "Incomplete"
+  } else if (grades$FinalGrade[i] >= 90) {
+    grades$Remarks_Loop[i] <- "Excellent"
+  } else if (grades$FinalGrade[i] >= 85) {
+    grades$Remarks_Loop[i] <- "Very Good"
+  } else if (grades$FinalGrade[i] >= 80) {
+    grades$Remarks_Loop[i] <- "Good"
+  } else if (grades$FinalGrade[i] >= 75) {
+    grades$Remarks_Loop[i] <- "Fair"
+  } else {
+    grades$Remarks_Loop[i] <- "Needs Improvement"
+  }
+}
+
+print(grades$Remarks_Loop)
+```
+
+f7.
+
+```{r}
+#if (grades$FinalGrade >= 75) print("Passed")
+
+#Error in if (grades$FinalGrade >= 75) print("Passed") : the condition has length > 1
+```
+
+if () statement only accepts a single logical value (length == 1), whereas grades$FinalGrade >= 75 compares all 15 rows at once and produces a logical vector of length 15. The for loop in f.6 avoids this error because indexing grades$FinalGrade[i] extracts one student's grade at a time, giving a single TRUE or FALSE (length == 1) on every iteration.
+
+f8.
+
+```{r}
+table(grades$Result)
+table(grades$Remarks)
+table(grades$AttendanceFlag)
+table(grades$Honors)
+```
+
+f9.
+
+```{r}
+ncol(grades)
+names(grades)
+
+if (ncol(grades) == 12) {
+  print("Check passed: grades has 12 columns.")
+} else {
+  print("Check failed: expected 12 columns.")
+}
+```
+
+## Part D - Exporting Result to .csv
+
+Q7.
+
+a.
+
+```{r}
+write.csv(grades, "processed_grades.csv", row.names = FALSE)
+```
+
+b.
+
+```{r}
+at_risk <- grades[grades$AttendanceFlag == "At Risk", ]
+
+if (nrow(at_risk) > 0) {
+  write.csv(at_risk, "at_risk_students.csv", row.names = FALSE)
+  print("At-risk students exported to at_risk_students.csv.")
+} else {
+  print("No at-risk students found; file not created.")
+}
+```
+
+c.
+
+1.
+
+```{r}
+honors <- grades[grades$Honors == "Yes", c("StudentID", "Name", "Section", "FinalGrade", "Attendance")]
+
+if (nrow(honors) > 0) {
+  write.csv(honors, "honors_list.csv", row.names = FALSE)
+  print("Honors list exported to honors_list.csv.")
+} else {
+  print("No honors candidates found; file not created.")
+}
+```
+
+d.
+
+```{r}
+check_full <- read.csv("processed_grades.csv", stringsAsFactors = FALSE)
+check_risk <- read.csv("at_risk_students.csv", stringsAsFactors = FALSE)
+check_honors <- read.csv("honors_list.csv", stringsAsFactors = FALSE)
+
+dim(check_full) == dim(grades)
+dim(check_risk) == dim(at_risk)
+dim(check_honors) == dim(honors)
+
+head(check_risk)
+head(check_honors)
+```
+
+Q8.
+
+1. the missing midterm value appears literally as the text string NA in that cell
+2. Without row.names = FALSE, write.csv() adds an extra unnamed first column containing sequential row numbers with an empty header at the top-left of the CSV file.
+
+Q9.
+
+a & b.
+
+```{r}
+grades$Scholarship <- ifelse(is.na(grades$FinalGrade), "Pending",
+                      ifelse(grades$FinalGrade >= 95 & grades$Attendance >= 90, "Full",
+                      ifelse(grades$FinalGrade >= 85 & grades$Attendance >= 90, "Partial", "None")))
+```
+
+c.
+
+```{r}
+scholarship_candidates <- grades[grades$Scholarship %in% c("Full", "Partial"), ]
+```
+
+d.
+
+```{r}
+if (nrow(scholarship_candidates) > 0) {
+  write.csv(scholarship_candidates, "scholarship_candidates.csv", row.names = FALSE)
+  print("Scholarship candidates exported to scholarship_candidates.csv.")
+} else {
+  print("No scholarship candidates found; file not created.")
+}
+```
+
+e.
+
+```{r}
+table(grades$Scholarship)
+```
+
+Q10.
+
+1. Comparing NA to a number evaluates to NA rather than TRUE or FALSE, which would cause ifelse() to return NA instead of a proper category label. Checking is.na() first catches missing values explicitly so they can be handled cleanly.
+
+2. If the Passed/Failed comparison ran before the is.na() check, any student with a missing FinalGrade would evaluate NA >= 75 as NA, producing NA in the Result column instead of "Incomplete" and never reaching the Incomplete branch.
+
+3. ifelse() is better when applying a condition element-by-element across an entire vector or data frame column to create a new vector, whereas if ... else is better for checking a single scalar condition or running multi-line blocks of control-flow actions like exporting files.
+
+4. Reading an exported CSV back into R verifies that the file was actually written to disk, checks that row names, headers, and missing values formatted properly, and confirms the row and column counts match the original data frame.
+
+
